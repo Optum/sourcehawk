@@ -7,16 +7,23 @@ import com.optum.sourcehawk.core.result.ScanResult
 import com.optum.sourcehawk.exec.ConfigurationException
 import com.optum.sourcehawk.exec.ExecOptions
 import com.optum.sourcehawk.exec.FileBaseSpecification
+import com.optum.sourcehawk.exec.LocalConfigServer
 import com.optum.sourcehawk.exec.scan.ScanExecutor
+import spock.lang.AutoCleanup
 import spock.lang.Unroll
 
 class ScanExecutorSpec extends FileBaseSpecification {
 
+    @AutoCleanup
+    LocalConfigServer configServer
+
     def "scan - defaults"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .repositoryFileReader(LocalRepositoryFileReader.create(repositoryRoot))
+                .repositoryRoot(fixtureRoot)
+                .repositoryFileReader(LocalRepositoryFileReader.create(fixtureRoot))
                 .build()
 
         when:
@@ -29,10 +36,12 @@ class ScanExecutorSpec extends FileBaseSpecification {
 
     def "scan - absolute configuration file"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .configurationFileLocation(repositoryRoot.resolve("sourcehawk.yml").toAbsolutePath().toString())
-                .repositoryFileReader(LocalRepositoryFileReader.create(repositoryRoot))
+                .repositoryRoot(fixtureRoot)
+                .configurationFileLocation(fixtureRoot.resolve("sourcehawk.yml").toAbsolutePath().toString())
+                .repositoryFileReader(LocalRepositoryFileReader.create(fixtureRoot))
                 .build()
 
         when:
@@ -119,10 +128,12 @@ class ScanExecutorSpec extends FileBaseSpecification {
 
     def "scan - bad url"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .configurationFileLocation(repositoryRoot.resolve(".test/bad-url.yml").toString())
-                .repositoryFileReader(LocalRepositoryFileReader.create(repositoryRoot))
+                .repositoryRoot(fixtureRoot)
+                .configurationFileLocation(fixtureRoot.resolve(".test/bad-url.yml").toString())
+                .repositoryFileReader(LocalRepositoryFileReader.create(fixtureRoot))
                 .build()
 
         when:
@@ -135,10 +146,12 @@ class ScanExecutorSpec extends FileBaseSpecification {
 
     def "scan - local relative"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .configurationFileLocation(repositoryRoot.resolve(".test/local.yml").toString())
-                .repositoryFileReader(LocalRepositoryFileReader.create(repositoryRoot))
+                .repositoryRoot(fixtureRoot)
+                .configurationFileLocation(fixtureRoot.resolve(".test/local.yml").toString())
+                .repositoryFileReader(LocalRepositoryFileReader.create(fixtureRoot))
                 .build()
 
         when:
@@ -151,9 +164,10 @@ class ScanExecutorSpec extends FileBaseSpecification {
 
     def "scan - URL configuration file"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
                 .repositoryRoot(repositoryRoot)
-                .configurationFileLocation("https://raw.githubusercontent.com/optum/sourcehawk-parent/main/.sourcehawk/config.yml")
+                .configurationFileLocation(configServer.url())
                 .repositoryFileReader(LocalRepositoryFileReader.create(repositoryRoot))
                 .build()
 

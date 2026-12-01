@@ -1,0 +1,5 @@
+config-locations:
+  - http://127.0.0.1:PORT/lombok.yml
+  - http://127.0.0.1:PORT/maven-pom.yml
+  - http://127.0.0.1:PORT/maven-wrapper.yml
+  - http://127.0.0.1:PORT/optum-oss.yml

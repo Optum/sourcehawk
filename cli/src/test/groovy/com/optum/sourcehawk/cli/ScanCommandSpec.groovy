@@ -3,9 +3,13 @@ package com.optum.sourcehawk.cli
 import com.optum.sourcehawk.core.result.ScanResult
 import com.optum.sourcehawk.exec.ExecOptions
 import picocli.CommandLine
+import spock.lang.AutoCleanup
 import spock.lang.Unroll
 
 class ScanCommandSpec extends CliBaseSpecification {
+
+    @AutoCleanup
+    LocalConfigServer configServer
 
     @Unroll
     def "main: #helpArg"() {
@@ -26,10 +30,13 @@ class ScanCommandSpec extends CliBaseSpecification {
     @Unroll
     def "commandLine.execute: #args (passed)"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository()
+        String[] localArgs = args.collect { it == repositoryRoot.toString() ? fixtureRoot.toString() : it } as String[]
         CommandLine commandLine = new CommandLine(new ScanCommand())
 
         when:
-        int exitCode = commandLine.execute(args)
+        int exitCode = commandLine.execute(localArgs)
 
         then:
         exitCode == 0
