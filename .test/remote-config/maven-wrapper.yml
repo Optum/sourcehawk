@@ -1,0 +1,14 @@
+
+file-protocols:
+  - name: Maven Wrapper
+    description: Maven build wrapper
+    tags:
+      - lombok
+      - config
+    repository-path: .mvn/wrapper/maven-wrapper.properties
+    required: true
+    severity: ERROR
+    enforcers:
+      - enforcer: .common.StringPropertyEquals
+        property-name: distributionUrl
+        expected-property-value: https://repo1.maven.org/maven2/org/apache/maven/apache-maven/3.8.4/apache-maven-3.8.4-bin.zip

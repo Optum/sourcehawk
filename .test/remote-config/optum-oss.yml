@@ -1,0 +1,15 @@
+
+file-protocols:
+  - name: Notice
+    repository-path: NOTICE.txt
+    enforcers:
+      - enforcer: .common.ContainsLineAt
+        expected-line: 'sourcehawk'
+        expected-line-number: 1
+      - enforcer: .common.ContainsLineMatchingAt
+        expected-line-pattern: 'Copyright (.*) Optum'
+        expected-line-number: 3
+      - enforcer: .common.ContainsLine
+        expected-line: '@brianwyka - Project Lead'
+      - enforcer: .common.ContainsLine
+        expected-line: '@ctoestriech - Project Lead'

@@ -1,0 +1,17 @@
+
+file-protocols:
+  - name: Lombok Config
+    description: Lombok Configured appropriately
+    tags:
+      - lombok
+      - config
+    repository-path: lombok.config
+    required: true
+    severity: WARNING
+    enforcers:
+      - enforcer: .common.StringPropertyEquals
+        property-name: config.stopBubbling
+        expected-property-value: true
+      - enforcer: .common.StringPropertyEquals
+        property-name: lombok.addLombokGeneratedAnnotation
+        expected-property-value: true

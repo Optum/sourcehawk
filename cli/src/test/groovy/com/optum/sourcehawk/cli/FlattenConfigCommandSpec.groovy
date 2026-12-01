@@ -1,6 +1,7 @@
 package com.optum.sourcehawk.cli
 
 import com.optum.sourcehawk.core.constants.SourcehawkConstants
+import spock.lang.AutoCleanup
 import spock.lang.Unroll
 
 import java.nio.file.Path
@@ -8,9 +9,18 @@ import java.nio.file.Paths
 
 class FlattenConfigCommandSpec extends CliBaseSpecification {
 
+    @AutoCleanup
+    LocalConfigServer configServer
+
+    File localOverride
+
     def setup() {
         new File(repositoryRoot.toString() + "/sourcehawk-flattened.yml").delete()
         new File(repositoryRoot.toString() + "/cli/sourcehawk-flattened.yml").delete()
+    }
+
+    def cleanup() {
+        localOverride?.delete()
     }
 
     @Unroll
@@ -31,9 +41,10 @@ class FlattenConfigCommandSpec extends CliBaseSpecification {
 
     def "main: console output"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
         OutputStream stdOut = new ByteArrayOutputStream()
         System.out = new PrintStream(stdOut)
-        String[] args = ["-c", repositoryRoot.toString() + "/sourcehawk.yml"]
+        String[] args = ["-c", configServer.localConfiguration().toString()]
 
         when:
         FlattenConfigCommand.main(args)
@@ -46,9 +57,13 @@ class FlattenConfigCommandSpec extends CliBaseSpecification {
 
     def "main: console output override"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        localOverride = File.createTempFile('sourcehawk-override-', '.yml')
+        localOverride.text = testResourcesRoot.resolve('sourcehawk-override.yml').toFile().text
+                .replace('REMOTE_CONFIG_URL', configServer.url())
         OutputStream stdOut = new ByteArrayOutputStream()
         System.out = new PrintStream(stdOut)
-        String[] args = ["-c", testResourcesRoot.toString() + "/sourcehawk-override.yml"]
+        String[] args = ["-c", localOverride.absolutePath]
 
         when:
         FlattenConfigCommand.main(args)
@@ -83,7 +98,8 @@ class FlattenConfigCommandSpec extends CliBaseSpecification {
 
     def "main: console remote"() {
         given:
-        String[] args = ["-U", "https://raw.githubusercontent.com/optum/sourcehawk-parent/main/.sourcehawk/config.yml"]
+        configServer = new LocalConfigServer(repositoryRoot)
+        String[] args = ["-U", configServer.url()]
 
         when:
         FlattenConfigCommand.main(args)
@@ -95,8 +111,9 @@ class FlattenConfigCommandSpec extends CliBaseSpecification {
 
     def "main: real run output file"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
         String[] args = ["-o", repositoryRoot.toString() + "/cli/sourcehawk-flattened.yml",
-                         "-c", repositoryRoot.toString() + "/sourcehawk.yml"]
+                         "-c", configServer.localConfiguration().toString()]
 
         when:
         def exists = new File(repositoryRoot.toString() + "/cli/sourcehawk-flattened.yml").exists()

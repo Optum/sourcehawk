@@ -5,17 +5,22 @@ import com.optum.sourcehawk.core.result.FixResult
 import com.optum.sourcehawk.exec.ConfigurationException
 import com.optum.sourcehawk.exec.ExecOptions
 import com.optum.sourcehawk.exec.FileBaseSpecification
+import com.optum.sourcehawk.exec.LocalConfigServer
 import com.optum.sourcehawk.exec.fix.FixExecutor
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.spockframework.util.IoUtil
 import spock.lang.Shared
+import spock.lang.AutoCleanup
 
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 
 class FixExecutorSpec extends FileBaseSpecification {
+
+    @AutoCleanup
+    LocalConfigServer configServer
 
     @Shared
     String repoRoot = new File(IoUtil.getResource("/marker").toURI())
@@ -87,9 +92,11 @@ class FixExecutorSpec extends FileBaseSpecification {
 
     def "fix - bad url"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .configurationFileLocation(repositoryRoot.resolve(".test/bad-url.yml").toString())
+                .repositoryRoot(fixtureRoot)
+                .configurationFileLocation(fixtureRoot.resolve(".test/bad-url.yml").toString())
                 .build()
 
         when:
@@ -102,9 +109,11 @@ class FixExecutorSpec extends FileBaseSpecification {
 
     def "fix - local relative"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
-                .configurationFileLocation(repositoryRoot.resolve(".test/local.yml").toString())
+                .repositoryRoot(fixtureRoot)
+                .configurationFileLocation(fixtureRoot.resolve(".test/local.yml").toString())
                 .build()
 
         when:
@@ -117,9 +126,10 @@ class FixExecutorSpec extends FileBaseSpecification {
 
     def "fix - URL configuration file"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
                 .repositoryRoot(Paths.get(repoRoot))
-                .configurationFileLocation("https://raw.githubusercontent.com/optum/sourcehawk-parent/main/.sourcehawk/lombok.yml")
+                .configurationFileLocation(configServer.url('lombok.yml'))
                 .build()
 
         when:
@@ -202,8 +212,10 @@ class FixExecutorSpec extends FileBaseSpecification {
 
     def "fix - no resolvers"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         ExecOptions execOptions = ExecOptions.builder()
-                .repositoryRoot(repositoryRoot)
+                .repositoryRoot(fixtureRoot)
                 .build()
 
         when:

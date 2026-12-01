@@ -38,6 +38,6 @@ file-protocols:
         expected-property-value: true
 
 
-# Composable recursive source hawk configs (Must be public repo)
+# Composable recursive source hawk configs (URL supplied by the test server)
 config-locations:
-  - https://raw.githubusercontent.com/optum/sourcehawk-parent/main/.sourcehawk/config.yml
+  - REMOTE_CONFIG_URL

@@ -2,8 +2,12 @@ package com.optum.sourcehawk.cli
 
 
 import spock.lang.Unroll
+import spock.lang.AutoCleanup
 
 class SourcehawkSpec extends CliBaseSpecification {
+
+    @AutoCleanup
+    LocalConfigServer configServer
 
     @Unroll
     def "main: #arg"() {
@@ -48,8 +52,15 @@ class SourcehawkSpec extends CliBaseSpecification {
 
     @Unroll
     def "main (sub command): #commandAndArgs"() {
+        given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository()
+        String[] localArgs = commandAndArgs.collect {
+            it.toString() == repositoryRoot.toString() ? fixtureRoot.toString() : it
+        } as String[]
+
         when:
-        Sourcehawk.main(commandAndArgs)
+        Sourcehawk.main(localArgs)
 
         then:
         SystemExit systemExit = thrown(SystemExit)

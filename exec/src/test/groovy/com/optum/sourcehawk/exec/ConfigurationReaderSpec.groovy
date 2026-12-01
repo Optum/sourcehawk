@@ -2,15 +2,21 @@ package com.optum.sourcehawk.exec
 
 import com.optum.sourcehawk.core.configuration.SourcehawkConfiguration
 import org.spockframework.util.IoUtil
+import spock.lang.AutoCleanup
 
 class ConfigurationReaderSpec extends FileBaseSpecification {
 
+    @AutoCleanup
+    LocalConfigServer configServer
+
     def "readConfiguration - found"() {
         given:
+        configServer = new LocalConfigServer(repositoryRoot)
+        def fixtureRoot = configServer.fixtureRepository(repositoryRoot)
         String configurationFileLocation = "sourcehawk.yml"
 
         when:
-        Optional<SourcehawkConfiguration> sourcehawkConfigurationOptional = ConfigurationReader.readConfiguration(repositoryRoot, configurationFileLocation)
+        Optional<SourcehawkConfiguration> sourcehawkConfigurationOptional = ConfigurationReader.readConfiguration(fixtureRoot, configurationFileLocation)
 
         then:
         sourcehawkConfigurationOptional
@@ -19,14 +25,15 @@ class ConfigurationReaderSpec extends FileBaseSpecification {
 
     def "obtainInputStream - URL configuration file"() {
         given:
-        String configurationFileLocation = "https://raw.githubusercontent.com/optum/sourcehawk-parent/main/.sourcehawk/config.yml"
+        configServer = new LocalConfigServer(repositoryRoot)
+        String configurationFileLocation = configServer.url()
 
         when:
         InputStream inputStream = ConfigurationReader.obtainInputStream(repositoryRoot, configurationFileLocation).get()
 
         then:
         inputStream
-        inputStream.class.simpleName == "HttpInputStream"
+        inputStream.text.contains('config-locations:')
     }
 
     def "obtainInputStream - absolute file"() {
