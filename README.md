@@ -17,10 +17,10 @@
 ## Documentation
 
 ### Installation
-https://optum.github.io/sourcehawk/#_installation
+[Latest release downloads](https://github.com/Optum/sourcehawk/releases/latest) and platform installers: [Linux](install-linux.sh), [Debian](install-debian.sh), [YUM](install-yum.sh), [macOS](install-mac.sh).
 
 ### Command Manuals
-https://optum.github.io/sourcehawk/#_commands
+[CLI commands and examples](https://optum.github.io/sourcehawk-docs/docs/usage/cli/)
 
 ### Online Docs
 https://optum.github.io/sourcehawk-docs
