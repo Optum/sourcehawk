@@ -10,4 +10,6 @@ ARG DEB_FILE
 COPY ${DEBIAN_DIRECTORY} /debian/
 
 # Create the debian package
-RUN chmod +x /debian/usr/bin/sourcehawk && dpkg-deb --build /debian ${DEB_FILE}
+RUN chmod +x /debian/usr/bin/sourcehawk && \
+    ln -s sourcehawk /debian/usr/bin/shawk && \
+    dpkg-deb --build /debian ${DEB_FILE}
